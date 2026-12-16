@@ -116,8 +116,8 @@ Stock Honda Connect blocks or kills third-party apps as soon as the car moves (`
 | **OomSetPerm** | `ON` | Prevents Android from killing the app under memory pressure |
 | **ProcessKillTarget** | `OFF` | Prevents Honda Connect from force-closing the app |
 
-3. **Save** and launch **HR-V Info** directly **without** force-rebooting the head unit.
-   *(Note: Force-rebooting by holding the power button right after saving in Honda Permissions can cause issues on some Honda Connect units. If the permissions don't apply right away, try saving without rebooting—or simply power-cycle the car's ignition normally.)*
+3. **Save and reboot** the head unit (hold the power button until it restarts) so the new whitelist takes effect.
+   *(Troubleshooting: If the app still gets blocked or causes issues after rebooting, go back into **Honda Permissions**, edit the `dk.hrv.udpinfo` entry again, and **save without rebooting**.)*
 
 ### Controls & Navigation
 - **Top Bar:** Switch between `CAR STATUS`, `SENSORS`, and `FUEL`.
