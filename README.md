@@ -173,15 +173,16 @@ If you want **all 14 OBD-II sensors, all doors/hood, total odometer, heated seat
 2. **SN65HVD230** (3.3V CAN transceiver) — for **F-CAN (500 kbps)** via ESP32 internal TWAI controller
 3. **MCP2515 + TJA1050 CAN Module (8 MHz crystal)** — for **B-CAN (125 kbps, Listen-Only)** via VSPI
 4. **12V → 5V DC-DC Buck Converter** (automotive rated, e.g. LM2596 / MP1584 / USB car step-down) + inline 1A fuse
-5. **OBD-II male connector** (for F-CAN + 12V/GND) and a 2-wire tap to **B-CAN** (behind the head unit / MICU)
+5. **Wiring taps behind the Honda Connect head unit** — both **F-CAN (500 kbps)** and **B-CAN (125 kbps)**, plus switched **+12V ACC & GND**, are available directly in the harness behind the radio (clean hidden install; optionally F-CAN can also be tapped at OBD-II Pin 6/14)
 
 ### System & Wiring Diagram (Mermaid)
 
 ```mermaid
 flowchart LR
-    subgraph CAR["2016 Honda HR-V"]
-        OBD["OBD-II Port\nPin 6: F-CAN H\nPin 14: F-CAN L\nPin 16: +12V\nPin 4/5: GND"]
-        BCAN["B-CAN Bus (125 kbps)\nBehind Head Unit / MICU\nB-CAN H & B-CAN L"]
+    subgraph CAR["2016 Honda HR-V (Behind Head Unit Harness)"]
+        PWR12["Head Unit Harness\n+12V (ACC/IGN) & GND"]
+        FCAN["F-CAN Bus (500 kbps)\nBehind Head Unit\n(or OBD-II Pin 6/14)\nF-CAN H & F-CAN L"]
+        BCAN["B-CAN Bus (125 kbps)\nBehind Head Unit\nB-CAN H & B-CAN L"]
     end
 
     subgraph PWR["Power Stage"]
@@ -202,11 +203,11 @@ flowchart LR
 
     HU["Honda Connect Head Unit\nHR-V Dash APK\n(Android 4.0.4)"]
 
-    OBD -- "+12V / GND" --> BUCK
+    PWR12 -- "+12V / GND" --> BUCK
     BUCK -- "5V -> VIN / GND" --> ESP
     BUCK -- "5V / GND (TJA1050)" --> MCP
 
-    OBD -- "F-CAN H / L" --> SN
+    FCAN -- "F-CAN H / L" --> SN
     SN -- "CTX=GPIO5, CRX=GPIO4\n3.3V & GND" --> ESP
 
     BCAN -- "B-CAN H / L" --> MCP
@@ -218,27 +219,27 @@ flowchart LR
 ### Detailed Pinout & ASCII Wiring Diagram
 
 ```text
-  +----------------------+                 +------------------------+                 +----------------------+
-  |  OBD-II / F-CAN      |                 |  SN65HVD230 (3.3V)     |                 |  ESP32 DevKit        |
-  |  (500 kbps)          |                 |                        |                 |                      |
-  |   Pin 6  (CAN H) ----+-----------------+-- CANH            3V3 -+-----------------+-- 3V3                |
-  |   Pin 14 (CAN L) ----+-----------------+-- CANL            GND -+-----------------+-- GND                |
-  |                      |                 |                   CTX -+-----------------+-- GPIO 5  (CAN TX)   |
-  |   Pin 16 (+12V) -----+---> [1A Fuse]   |                   CRX -+-----------------+-- GPIO 4  (CAN RX)   |
-  |   Pin 4/5 (GND) -----+---> [12V->5V]   +------------------------+                 |                      |
-  +----------------------+       Buck                                                 |                      |
-                                  |                                                   |                      |
-                  5V & GND -------+---------------------------------------------------+-- VIN (5V) / GND     |
-                                  |                                                   |                      |
-  +----------------------+        |        +------------------------+                 |                      |
-  |  Honda B-CAN         |        +------->|  MCP2515 (8 MHz)       |                 |                      |
-  |  (125 kbps)          |   5V (or 3.3V*) |  *Listen-Only Mode*    |                 |                      |
-  |   B-CAN H -----------+-----------------+-- H               SCK -+-----------------+-- GPIO 18 (VSPI SCK) |
-  |   B-CAN L -----------+-----------------+-- L                SO -+-----------------+-- GPIO 19 (VSPI MISO)|
-  |                      |                 |                    SI -+-----------------+-- GPIO 23 (VSPI MOSI)|
-  |                      |                 |                    CS -+-----------------+-- GPIO 17 (BCAN CS)  |
-  +----------------------+                 |                   GND -+-----------------+-- GND                |
-                                           +------------------------+                 +----------------------+
+  +--------------------------+              +------------------------+                 +----------------------+
+  |  Behind Honda Connect    |              |  SN65HVD230 (3.3V)     |                 |  ESP32 DevKit        |
+  |  Head Unit Harness       |              |                        |                 |                      |
+  |   F-CAN H (500 kbps) ----+--------------+-- CANH            3V3 -+-----------------+-- 3V3                |
+  |   F-CAN L (500 kbps) ----+--------------+-- CANL            GND -+-----------------+-- GND                |
+  |                          |              |                   CTX -+-----------------+-- GPIO 5  (CAN TX)   |
+  |   +12V (ACC/IGN) --------+-> [1A Fuse]  |                   CRX -+-----------------+-- GPIO 4  (CAN RX)   |
+  |   GND -------------------+-> [12V->5V]  +------------------------+                 |                      |
+  |                          |     Buck                                                |                      |
+  |                          |      |                                                  |                      |
+  |                5V & GND -+------+--------------------------------------------------+-- VIN (5V) / GND     |
+  |                          |      |                                                  |                      |
+  |                          |      |       +------------------------+                 |                      |
+  |                          |      +------>|  MCP2515 (8 MHz)       |                 |                      |
+  |                          | 5V (or 3.3V*)|  *Listen-Only Mode*    |                 |                      |
+  |   B-CAN H (125 kbps) ----+--------------+-- H               SCK -+-----------------+-- GPIO 18 (VSPI SCK) |
+  |   B-CAN L (125 kbps) ----+--------------+-- L                SO -+-----------------+-- GPIO 19 (VSPI MISO)|
+  |                          |              |                    SI -+-----------------+-- GPIO 23 (VSPI MOSI)|
+  +--------------------------+              |                    CS -+-----------------+-- GPIO 17 (BCAN CS)  |
+   (F-CAN can also be tapped                |                   GND -+-----------------+-- GND                |
+    at OBD-II Pin 6 & 14)                   +------------------------+                 +----------------------+
 ```
 
 | ESP32 Pin | Connected Module | Module Pin | Notes |
@@ -250,8 +251,8 @@ flowchart LR
 | `GPIO 19` | MCP2515 | `SO` / `MISO` | VSPI MISO *(use 1kΩ / 2kΩ divider if MCP2515 VCC is 5V)* |
 | `GPIO 23` | MCP2515 | `SI` / `MOSI` | VSPI MOSI |
 | `GPIO 17` | MCP2515 | `CS` | B-CAN Chip Select (`BCAN_CS_PIN`) |
-| `VIN` (`5V`) | 12V→5V Buck | `+5V` | Power ESP32 from fused switched/ignition 12V |
-| `GND` | Common Ground | `GND` | Tie OBD-II GND, Buck GND, SN65HVD230 GND, MCP2515 GND, and ESP32 GND together |
+| `VIN` (`5V`) | 12V→5V Buck | `+5V` | Power ESP32 from fused switched/ACC 12V behind head unit |
+| `GND` | Common Ground | `GND` | Tie head-unit GND, Buck GND, SN65HVD230 GND, MCP2515 GND, and ESP32 GND together |
 
 > **Important Hardware Notes:**
 > 1. **Bus Termination (120 Ω):** Do **NOT** install a 120 Ω termination jumper on the MCP2515 or SN65HVD230 when tapping into the car's existing CAN buses — the vehicle's ECUs already terminate both ends of F-CAN and B-CAN.
