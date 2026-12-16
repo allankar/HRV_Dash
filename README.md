@@ -92,8 +92,31 @@ You can switch between the two hardware sources at any time by pressing the head
 1. Download the pre-built, V1-signed **`HondaAppCenter_A1.apk`** from the [**Releases**](../../releases) page.
    *(The filename `HondaAppCenter_A1.apk` is used so it passes the standard Honda Connect sideloading whitelist.)*
 2. Copy `HondaAppCenter_A1.apk` to a FAT32 USB flash drive and plug it into the car's USB port.
-3. Install it via the Honda Connect installer (requires permissions enabled if using Honda Hack / standard APK sideloading).
-4. Launch **HR-V Info** from the app drawer.
+3. Install it via the Honda Connect installer (**Install** from USB).
+4. Configure **Honda Permissions** (see below) so Honda Connect allows the app to stay open while driving and resume after shifting out of reverse.
+5. Launch **HR-V Info** from the app drawer.
+
+### Honda Permissions Setup (Required on Honda Connect)
+Stock Honda Connect blocks or kills third-party apps as soon as the car moves (`VSP` / driving lock) or after exiting the reverse camera. You need **Honda Permissions** (the standard community permissions manager for Honda Connect by S_Mike — available via XDA / `cmdroid.com`; *not bundled here due to third-party licensing*) installed on the head unit:
+
+1. Open **Honda Permissions** → **Process Controls** → **Add new** (or edit `dk.hrv.udpinfo`).
+2. Enter the following settings so **HR-V Info** runs smoothly while driving, does not interrupt radio/media audio, and returns automatically after reverse camera:
+
+| Field | Recommended Value | Why |
+|---|---|---|
+| **Process Name** | `dk.hrv.udpinfo` | Package name of HR-V Info |
+| **Package Name** | `dk.hrv.udpinfo` | Same as above |
+| **AuthType** | `THIRD_PARTY` | Authorizes the sideloaded app |
+| **AppType** | `OTHER` *(or `NAVI`)* | Allows running while driving (VSP bypass) |
+| **VideoOut** | `OFF` | Standard head-unit screen only |
+| **SoundOut** | `OFF` | Keeps FM/DAB/Bluetooth music playing uninterrupted |
+| **SoundInterrupt** | `OFF` | Never pauses your music |
+| **SoundInterruptMute** | `OFF` | Never mutes your music |
+| **LastMode** | `ON` | Resumes HR-V Info after reverse camera & ignition cycles |
+| **OomSetPerm** | `ON` | Prevents Android from killing the app under memory pressure |
+| **ProcessKillTarget** | `OFF` | Prevents Honda Connect from force-closing the app |
+
+3. Save and reboot the head unit (hold the power button until it restarts) so the new whitelist takes effect.
 
 ### Controls & Navigation
 - **Top Bar:** Switch between `CAR STATUS`, `SENSORS`, and `FUEL`.
