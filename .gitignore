@@ -1,0 +1,43 @@
+# Build outputs & Android artifacts (published via GitHub Releases)
+build/
+*.apk
+*.ap_
+*.dex
+*.class
+*.keystore
+*.jks
+
+# Arduino / ESP32 build & clangd caches
+.arduino-build/
+**/.arduino-build/
+**/build_local/
+**/.cache/
+**/compile_commands.json
+**/.clangd
+.clangd
+
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local editor, chat, backup & scratch files
+.kateproject
+.kate-antigravity-chat.json
+download/
+logs/
+komplet_chatlog_hrv_dash_esp32.md
+bcan_range_forbrug_esp32.txt
+fcan_fund.txt
+esp32.jpeg
+
+# Local reverse-engineering / scanning helper scripts (kept local)
+esp32_bcan_scan/
+esp32_ecu_scan/
+esp32_fcan_scan/
+esp32_pid_scan/
+fcan_*.py
+hrv_car_status_preview.py
+preview_gauges.py
+app/src/main/java/com/hrv/dash/
