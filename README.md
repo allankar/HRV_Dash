@@ -290,7 +290,7 @@ Output: `build/HondaAppCenter_A1.apk` (zipaligned and V1-signed for Android 4.0.
 
 ## CAN-Bus Signal Reference
 
-See [`CAN_OVERSIGT.md`](CAN_OVERSIGT.md) for the complete reverse-engineered 2016 Honda HR-V F-CAN (11-bit + 29-bit OBD-II/UDS) and B-CAN (29-bit extended) ID, byte, and bit mapping used by both the Android app and the ESP32 firmware.
+See [`CAN_OVERVIEW.md`](CAN_OVERVIEW.md) for the complete reverse-engineered 2016 Honda HR-V F-CAN (11-bit + 29-bit OBD-II/UDS) and B-CAN (29-bit extended) ID, byte, and bit mapping used by both the Android app and the ESP32 firmware.
 
 ---
 
@@ -317,7 +317,7 @@ HRV_Dash/
 │   └── esp32_can.ino                # ESP32 Dual CAN-Bus (F-CAN + B-CAN + UDS) Wi-Fi Gateway
 ├── docs/screenshots/                # UI screenshots used in this README
 ├── hrv_dash_demo.py                 # 1:1 PyQt6 desktop simulator & test control panel
-├── CAN_OVERSIGT.md                  # Reverse-engineered Honda HR-V CAN-bus reference
+├── CAN_OVERVIEW.md                  # Reverse-engineered Honda HR-V CAN-bus reference
 ├── build.sh                         # One-command Android 4.0.4 V1-signed APK builder
 └── LICENSE                          # GNU General Public License v3.0
 ```
